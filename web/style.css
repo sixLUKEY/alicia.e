@@ -1,0 +1,426 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #fffaf8;
+  color: #38282c;
+  font:
+    16px/1.55 "DM Sans",
+    sans-serif;
+  --rose: #91475c;
+  --line: #e6d7d6;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 40px;
+}
+button:hover {
+  color: var(--rose);
+}
+svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.6;
+  flex-shrink: 0;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5vw;
+  height: 86px;
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  font: 34px Pacifico;
+  color: var(--rose);
+}
+main {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  min-height: calc(100svh - 86px);
+}
+.photo {
+  position: relative;
+}
+.photo img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 34%;
+}
+section {
+  align-self: center;
+  justify-self: center;
+  width: min(80%, 460px);
+  padding: 48px 0;
+  overflow-wrap: anywhere;
+}
+.home section,
+.login section {
+  text-align: center;
+}
+.hanger {
+  width: 148px;
+  height: auto;
+  color: #ad6376;
+}
+h1 {
+  font:
+    500 clamp(44px, 4.9vw, 68px)/1.05 "Cormorant Garamond",
+    serif;
+  letter-spacing: -0.045em;
+  margin: 18px 0;
+}
+em,
+.link,
+.copy {
+  color: var(--rose);
+}
+p,
+small {
+  color: #75666a;
+  margin: 0 auto 30px;
+  max-width: 368px;
+}
+form {
+  text-align: left;
+  display: grid;
+  gap: 17px;
+}
+.home form,
+.login form {
+  max-width: 394px;
+  margin: 36px auto 0;
+}
+label,
+strong {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 0;
+}
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid #d9c7c9;
+  border-radius: 10px;
+  background: white;
+  padding: 13px 15px;
+  font-size: 16px;
+  font-weight: 400;
+  margin-top: 6px;
+  outline-color: var(--rose);
+}
+.input {
+  position: relative;
+}
+.input svg {
+  position: absolute;
+  left: 18px;
+  top: 19px;
+  color: #a57884;
+}
+.input input {
+  padding: 15px 15px 15px 48px;
+}
+.primary {
+  width: 100%;
+  background: var(--rose);
+  color: white;
+  border-radius: 10px;
+  min-height: 55px;
+  font-size: 16px;
+  gap: 14px;
+}
+.primary:hover {
+  background: #743548;
+  color: white;
+}
+small {
+  display: block;
+  margin: 20px auto 0;
+  font-size: 14px;
+}
+.link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-left: 3px;
+}
+article {
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+}
+.row {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  font-weight: 400;
+}
+.row strong {
+  font-size: 18px;
+}
+.edit h1,
+.progress h1,
+.list h1 {
+  font-size: 46px;
+  margin-bottom: 6px;
+}
+.edit form {
+  margin-top: 18px;
+}
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+ol {
+  list-style: none;
+  padding: 0;
+  margin: 26px 0;
+}
+li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #837679;
+  padding: 9px 0;
+  position: relative;
+}
+li:not(:last-child):before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 42px;
+  height: 18px;
+  border-left: 1px solid var(--line);
+}
+b {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 14px;
+}
+.done {
+  color: var(--rose);
+}
+.done b {
+  background: #f5e3e7;
+  border: 0;
+}
+[aria-current] {
+  font-weight: 600;
+}
+[aria-current] b {
+  background: var(--rose);
+  color: white;
+}
+aside {
+  background: #f7e9ea;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 26px;
+  white-space: pre-wrap;
+}
+[role="alert"] {
+  margin: 14px auto;
+  color: #a12034;
+}
+@media (max-width: 760px) {
+  header {
+    height: 68px;
+    padding: 0 6%;
+  }
+  .logo {
+    font-size: 26px;
+  }
+  main {
+    display: block;
+    min-height: 0;
+  }
+  .photo {
+    display: none;
+  }
+  .home .photo {
+    display: block;
+    height: clamp(154px, 26svh, 250px);
+  }
+  .photo img {
+    object-position: center 29%;
+  }
+  section {
+    margin: auto;
+    width: min(87%, 450px);
+    padding: 30px 0;
+  }
+  .hanger {
+    width: 115px;
+  }
+  h1 {
+    margin: 10px 0 13px;
+    font-size: clamp(38px, 11.8vw, 52px);
+  }
+  p {
+    font-size: 15px;
+    margin-bottom: 20px;
+  }
+  .home form,
+  .login form {
+    margin-top: 24px;
+    gap: 14px;
+  }
+  small {
+    margin-top: 12px;
+  }
+  .dates input {
+    padding: 11px 5px;
+    min-width: 0;
+  }
+}
+.home form {
+  row-gap: 0;
+}
+.home .primary {
+  margin-top: 16px;
+}
+.appointment,
+.manage,
+.stage,
+.tiles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.appointment {
+  align-items: end;
+  margin-bottom: 8px;
+}
+.appointment label {
+  flex: 1;
+}
+.appointment button {
+  width: 44px;
+  height: 52px;
+}
+.manage {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  color: var(--rose);
+}
+.manage svg:last-child {
+  margin-left: auto;
+}
+.stage,
+.tiles {
+  flex-wrap: wrap;
+}
+.stage {
+  flex: 1;
+  min-height: 33px;
+}
+li {
+  align-items: flex-start;
+}
+li:not(:last-child):before {
+  height: auto;
+  bottom: -9px;
+}
+.tiles > div {
+  position: relative;
+}
+.swatch {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+  cursor: zoom-in;
+}
+.swatch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+dialog {
+  border: 0;
+  border-radius: 18px;
+  color: inherit;
+  background: #fffaf8;
+  padding: 24px;
+  width: min(92vw, 450px);
+}
+dialog::backdrop {
+  background: #241318ab;
+}
+dialog h2 {
+  margin: 0 0 12px;
+}
+dialog .tiles {
+  gap: 18px;
+  margin-bottom: 20px;
+}
+dialog .swatch {
+  width: 78px;
+  height: 78px;
+}
+.remove,
+.preview button {
+  position: absolute;
+  right: -9px;
+  top: -9px;
+  background: white;
+  border-radius: 50%;
+  width: 32px;
+  min-height: 32px;
+  box-shadow: 0 2px 8px #38282c33;
+}
+dialog small {
+  margin: 16px 0;
+}
+dialog input {
+  padding: 10px;
+}
+.preview {
+  width: fit-content;
+  max-width: 94vw;
+  padding: 0;
+  background: transparent;
+}
+.preview button {
+  right: 10px;
+  top: 10px;
+  width: 42px;
+  height: 42px;
+  color: #38282c;
+}
+.preview img {
+  display: block;
+  max-width: 94vw;
+  max-height: 85svh;
+}
