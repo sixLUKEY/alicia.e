@@ -33,7 +33,12 @@ Sign in as the owner with these demo credentials.
 
 - Dresses, photos and customers are saved in the current browser only. Another phone or computer does not see them, and anyone using this browser can. Use sample data.
 - The sign-in keeps the owner's pages out of the way. It does not protect them.
-- A web host must send every address to `index.html`, or shared links will not open.
+
+## Put it on Netlify
+
+Run `npm run build`, then drop the `dist` folder on the site's Deploys page in Netlify. The `_redirects` file inside it makes shared links such as `/track` open. Another host needs the same rule: send every address without a file to `index.html`.
+
+The site is then public, with the sample sign-in shown on the owner's page.
 
 ## Before real customers use it
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Patch (2.0.0)** The built site can be uploaded to Netlify by hand, and shared links open there (#7).
 - **Minor (2.0.0)** The header stays in view while scrolling. On the home page the large Alicia.e shrinks into the middle of it (#7).
 - **Minor (2.0.0)** My dresses is now a grid of photos made for 50 dresses or more. Search, filter by occasion and sort, change several dresses at once with undo, and move a dress to any place in two taps. Drafts say what they still need (#7).
 - **Patch (2.0.0)** The tracking code and sign in fields have space at the sides, so the outline no longer covers the text (#7).
