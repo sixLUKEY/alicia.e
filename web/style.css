@@ -212,13 +212,11 @@ header[data-stuck]:after {
 }
 .masthead .logo {
   --out: calc(1 - var(--in, 0));
-  --shrink: var(--out);
   --times: tan(atan2(var(--big), var(--size)));
   transform-origin: 50% calc(12px + var(--size) / 2);
-  transform: translateY(
-      calc(var(--out) * (var(--middle) - var(--bar) / 2 - 3px))
-    )
-    scale(calc(1 + var(--shrink) * (var(--times) - 1)));
+  transform: translateX(calc(var(--out) * var(--aside, 0px)))
+    translateY(calc(var(--out) * (var(--middle) - var(--bar) / 2 - 3px)))
+    scale(calc(1 + var(--out) * (var(--times) - 1)));
 }
 .masthead .place {
   white-space: nowrap;
@@ -1291,25 +1289,42 @@ fieldset .chips [aria-pressed="true"] {
   :root {
     --bar: 72px;
   }
+  /* The name goes on the left, so the links stand apart on the right. */
   header {
-    gap: 8px;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    white-space: nowrap;
+  }
+  header > :not(.logo) {
+    justify-self: end;
+  }
+  header > :last-child {
+    grid-column: 3;
   }
   .logo {
     --size: 38px;
+    order: -1;
+    padding-inline: 0;
+  }
+  /* The name already leads to the dresses. */
+  header:not(.masthead) .place {
+    display: none;
   }
   .masthead {
     --big: min(33vw, 160px);
     --middle: calc(60px + 0.43 * var(--big));
+    /* From the middle of the screen to its own place on the left. */
+    --aside: calc(50vw - var(--gutter) - 50%);
     margin-bottom: calc(60px + 0.92 * var(--big) - var(--bar));
   }
   .masthead .logo {
-    /* Gets small sooner, so it passes beside the link and not through it. */
-    --shrink: calc(var(--out) * var(--out));
-    padding-inline: 0;
+    grid-area: 1 / 1;
   }
-  /* Makes way for the name, which needs the middle of a narrow header. */
   .masthead .place {
-    opacity: calc(1 - 2 * var(--in, 0));
+    grid-area: 1 / 1 / auto / span 2;
+    justify-self: start;
+    opacity: calc(1 - 4 * var(--in, 0));
+    pointer-events: none;
   }
   /* Search and filters stay in view here instead, to leave room for photos. */
   :root:has(.dresses) {
@@ -1454,7 +1469,8 @@ fieldset .chips [aria-pressed="true"] {
   }
   /* The large name scrolls away with the page, then the small one is there. */
   .masthead:not([data-stuck]) .logo {
-    transform: translateY(
+    transform: translateX(var(--aside, 0px))
+      translateY(
         calc(
           var(--middle) - var(--bar) / 2 - 3px - var(--in, 0) *
             (18px + 1.04 * var(--big) - var(--bar))
