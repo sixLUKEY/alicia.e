@@ -61,6 +61,40 @@ test.describe("customers", () => {
     await expect(page.getByRole("button", { name: /All/ })).toBeInViewport();
   });
 
+  for (const reducedMotion of ["no-preference", "reduce"])
+    test(`the large name shrinks into the header while scrolling (${reducedMotion})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion });
+      await page.goto("/");
+      const name = page.locator("header .logo");
+      const opening = page.locator(".opening");
+      await expect(opening).toBeVisible();
+      const bottom = (box) => box.y + box.height;
+      const large = await name.boundingBox();
+      expect(large.width).toBeGreaterThan(300);
+
+      await page.evaluate(() => scrollTo(0, 60));
+      await expect
+        .poll(async () => bottom(await name.boundingBox()))
+        .toBeLessThan(bottom(large) - 40);
+
+      await page.evaluate(() => scrollTo(0, 1200));
+      await expect
+        .poll(async () => (await name.boundingBox()).width)
+        .toBeLessThan(150);
+      const small = await name.boundingBox();
+      expect(small.y).toBeGreaterThanOrEqual(0);
+      expect(small.y + small.height).toBeLessThanOrEqual(72);
+
+      // The same place as on every other page.
+      await page.getByRole("link", { name: "Track my dress" }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      const other = await name.boundingBox();
+      const middle = (box) => box.x + box.width / 2;
+      expect(Math.abs(middle(other) - middle(small))).toBeLessThan(2);
+      expect(Math.abs(other.y - small.y)).toBeLessThan(2);
+    });
   test("a browser with the first order gets the new one, unless it was changed", async ({
     page,
   }) => {

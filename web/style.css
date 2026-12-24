@@ -12,12 +12,17 @@
   --line: #ddd2d0;
   --alert: #a12034;
   --gutter: clamp(20px, 4vw, 64px);
+  --bar: 88px;
   --display: "Belleza", serif;
   --grand: "Cinzel Decorative", serif;
   --script: "Pinyon Script", cursive;
 }
 * {
   box-sizing: border-box;
+}
+/* Nothing scrolled or tabbed to ends up under the header. */
+html {
+  scroll-padding-top: var(--bar);
 }
 body {
   margin: 0;
@@ -157,35 +162,67 @@ legend {
 
 /* Header and footer */
 header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--paper);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  min-height: 88px;
+  height: var(--bar);
   padding: 0 var(--gutter);
   font-size: 16px;
 }
 header > :last-child {
   justify-self: end;
 }
+/* Above the room around the large name, so these can always be tapped. */
 header > :not(.logo) {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
+/* A seam sews itself outwards from the name once the page moves under it. */
+header:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 1px dashed #b98f98;
+  clip-path: inset(0 50%);
+  transition: clip-path 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+header[data-stuck]:after {
+  clip-path: inset(0);
+}
 .logo {
-  font: 46px/1 var(--script);
+  --size: 46px;
+  font: var(--size) / 1 var(--script);
   color: var(--wine);
   padding: 12px 6px 6px;
 }
+/* On the home page the name starts large, below its place in the header.
+   --in runs from 0 to 1 as the page scrolls, see useHeader. */
 .masthead {
-  align-items: start;
-  padding-top: 18px;
+  --big: clamp(120px, 15.5vw, 236px);
+  --middle: calc(18px + 0.53 * var(--big));
+  margin-bottom: calc(18px + 1.04 * var(--big) - var(--bar));
 }
 .masthead .logo {
-  font-size: clamp(120px, 15.5vw, 236px);
-  line-height: 0.86;
-  padding: 0.1em 0.06em 0.08em;
+  --out: calc(1 - var(--in, 0));
+  --shrink: var(--out);
+  --times: tan(atan2(var(--big), var(--size)));
+  transform-origin: 50% calc(12px + var(--size) / 2);
+  transform: translateY(
+      calc(var(--out) * (var(--middle) - var(--bar) / 2 - 3px))
+    )
+    scale(calc(1 + var(--shrink) * (var(--times) - 1)));
+}
+.masthead .place {
+  white-space: nowrap;
+  min-width: 0;
 }
 footer {
   background: var(--wine-deep);
@@ -422,7 +459,7 @@ footer a:focus-visible {
 }
 .facts {
   position: sticky;
-  top: 0;
+  top: var(--bar);
   padding: 28px var(--gutter) 48px clamp(28px, 5vw, 88px);
   overflow-wrap: anywhere;
 }
@@ -473,7 +510,7 @@ dd {
 main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  min-height: calc(100svh - 88px);
+  min-height: calc(100svh - var(--bar));
 }
 .photo {
   position: relative;
@@ -555,8 +592,8 @@ main small {
 /* Progress is a seam: sewn so far, then only tacked. */
 .progress .photo img {
   position: sticky;
-  top: 0;
-  height: 100svh;
+  top: var(--bar);
+  height: calc(100svh - var(--bar));
 }
 .progress h1 {
   margin-top: 20px;
@@ -903,7 +940,7 @@ dialog .danger {
 }
 .finder {
   position: sticky;
-  top: 0;
+  top: var(--bar);
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 220px));
@@ -1251,22 +1288,36 @@ fieldset .chips [aria-pressed="true"] {
 }
 
 @media (max-width: 760px) {
+  :root {
+    --bar: 72px;
+  }
   header {
-    min-height: 72px;
     gap: 8px;
   }
   .logo {
-    font-size: 38px;
+    --size: 38px;
   }
   .masthead {
-    grid-template-columns: 1fr auto;
-    padding-top: 8px;
+    --big: min(33vw, 160px);
+    --middle: calc(60px + 0.43 * var(--big));
+    margin-bottom: calc(60px + 0.92 * var(--big) - var(--bar));
   }
   .masthead .logo {
-    grid-area: 2 / 1 / auto / span 2;
-    justify-self: center;
-    font-size: min(33vw, 160px);
-    padding: 0 0.06em 0.06em;
+    /* Gets small sooner, so it passes beside the link and not through it. */
+    --shrink: calc(var(--out) * var(--out));
+    padding-inline: 0;
+  }
+  /* Makes way for the name, which needs the middle of a narrow header. */
+  .masthead .place {
+    opacity: calc(1 - 2 * var(--in, 0));
+  }
+  /* Search and filters stay in view here instead, to leave room for photos. */
+  :root:has(.dresses) {
+    --bar: 0px;
+  }
+  header:has(~ .dresses) {
+    position: relative;
+    height: 72px;
   }
   .opening {
     gap: 4px;
@@ -1400,5 +1451,15 @@ fieldset .chips [aria-pressed="true"] {
   *:after {
     animation: none !important;
     transition: none !important;
+  }
+  /* The large name scrolls away with the page, then the small one is there. */
+  .masthead:not([data-stuck]) .logo {
+    transform: translateY(
+        calc(
+          var(--middle) - var(--bar) / 2 - 3px - var(--in, 0) *
+            (18px + 1.04 * var(--big) - var(--bar))
+        )
+      )
+      scale(var(--times));
   }
 }
