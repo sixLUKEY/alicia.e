@@ -81,7 +81,7 @@ export function Catalogue({ dresses, query }) {
       {home && live.length > 0 && <Opening dresses={live} />}
       <div className="wide" id="dresses">
         <div className="intro">
-          <h1>{home ? "Every dress is made for one person" : chosen}</h1>
+          <h1>{home ? "every dress is made for one person" : chosen}</h1>
           <p>Choose one to ask for something like it.</p>
         </div>
         {live.length === 0 ? (

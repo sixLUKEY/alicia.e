@@ -1,170 +1,22 @@
 import React, { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Check, ImagePlus, Star, Trash2 } from "lucide-react";
 import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowUp,
-  Check,
-  ChevronRight,
-  ImagePlus,
-  Plus,
-  Star,
-  Trash2,
-} from "lucide-react";
-import { Chips, Link, Picture, nav, useAutosave } from "./ui";
-import { occasions, publishDress, removeDress, saveDresses } from "./dresses";
+  Chips,
+  Link,
+  Picture,
+  count,
+  nav,
+  saveFailed,
+  useAutosave,
+} from "./ui";
+import {
+  gapsIn,
+  occasions,
+  publishDresses,
+  saveDresses,
+  swapDresses,
+} from "./dresses";
 import { resize } from "./photos";
-
-const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const failed = "Couldn’t save. This browser may be out of space.";
-
-export function DressList({ dresses, refresh, message, setMessage }) {
-  const [show, setShow] = useState("All");
-  const [ordering, setOrdering] = useState(false);
-  const moves = useRef(null);
-  const live = dresses.filter((d) => d.live);
-  const drafts = dresses.filter((d) => !d.live);
-  const rows = ordering
-    ? live
-    : { All: [...drafts, ...live], "On the site": live, Drafts: drafts }[show];
-  async function move(i, step) {
-    const [dress, other] = [live[i], live[i + step]];
-    try {
-      await saveDresses(
-        { ...dress, order: other.order },
-        { ...other, order: dress.order },
-      );
-    } catch {
-      return setMessage(failed);
-    }
-    await refresh();
-    setMessage(`${dress.live.name} is now number ${i + step + 1}.`);
-    // Keep the keyboard on the dress that moved.
-    requestAnimationFrame(() => {
-      const [up, down] =
-        moves.current.querySelectorAll(".moves")[i + step].children;
-      const same = step < 0 ? up : down;
-      (same.disabled ? (step < 0 ? down : up) : same).focus();
-    });
-  }
-  return (
-    <div className="own" ref={moves}>
-      <h1>My dresses</h1>
-      <p>
-        {ordering
-          ? "Customers see the first dresses first. Changes show on the site straight away."
-          : `${live.length} on the site, ${count(drafts.length, "draft", "drafts")}`}
-      </p>
-      {message && (
-        <p role="status" className="notice">
-          {message}
-        </p>
-      )}
-      {!ordering && (
-        <Link className="primary" to="/owner/dresses/new">
-          <Plus />
-          Add a dress
-        </Link>
-      )}
-      <div className="bar">
-        {!ordering && (
-          <Chips
-            label="Show"
-            value={show}
-            onPick={setShow}
-            options={[
-              { name: "All", count: dresses.length },
-              { name: "On the site", count: live.length },
-              { name: "Drafts", count: drafts.length },
-            ]}
-          />
-        )}
-        {live.length > 1 && (
-          <button
-            className="order"
-            onClick={() => {
-              setOrdering(!ordering);
-              setMessage("");
-            }}
-          >
-            {ordering && <Check />}
-            {ordering ? "Done" : "Change order"}
-          </button>
-        )}
-      </div>
-      {rows.length === 0 && (
-        <p className="notice">
-          {show === "Drafts"
-            ? "No drafts. A dress you start and leave is kept here."
-            : "No dresses here yet. Add one with a few photos."}
-        </p>
-      )}
-      {rows.map((dress, i) => {
-        const details = dress.edit || dress.live;
-        const name = details.name || "Dress without a name";
-        const thumb = (
-          <span className="thumb">
-            {details.photos[0] ? (
-              <Picture src={details.photos[0]} />
-            ) : (
-              <ImagePlus />
-            )}
-          </span>
-        );
-        if (ordering)
-          return (
-            <article key={dress.id} className="item">
-              <span className="line">
-                {thumb}
-                <span>
-                  <strong>{dress.live.name}</strong>
-                  Number {i + 1}
-                </span>
-              </span>
-              <span className="moves">
-                <button
-                  aria-label={`Move ${dress.live.name} up`}
-                  disabled={i === 0}
-                  onClick={() => move(i, -1)}
-                >
-                  <ArrowUp />
-                </button>
-                <button
-                  aria-label={`Move ${dress.live.name} down`}
-                  disabled={i === rows.length - 1}
-                  onClick={() => move(i, 1)}
-                >
-                  <ArrowDown />
-                </button>
-              </span>
-            </article>
-          );
-        return (
-          <article key={dress.id} className="item">
-            <Link className="line" to={"/owner/dresses/" + dress.id}>
-              {thumb}
-              <span>
-                <strong>{name}</strong>
-                {details.occasion && details.occasion + " · "}
-                {count(details.photos.length, "photo", "photos")}
-                <br />
-                <span
-                  className={"pill" + (dress.live && !dress.edit ? " on" : "")}
-                >
-                  {!dress.live
-                    ? "Draft"
-                    : dress.edit
-                      ? "Changes not published"
-                      : "On the site"}
-                </span>
-              </span>
-              <ChevronRight />
-            </Link>
-          </article>
-        );
-      })}
-    </div>
-  );
-}
 
 const blank = {
   name: "",
@@ -214,10 +66,10 @@ export function DressEditor({ id, name, dresses, refresh, setMessage }) {
   }, [missing]);
 
   const autosave = useAutosave(async (edit) => {
-    dress.current = { ...dress.current, edit };
+    dress.current = { ...dress.current, edit, updated: Date.now() };
     try {
       if (!dress.current.live && isEmpty(edit)) {
-        await removeDress(dress.current.id);
+        await swapDresses({ gone: [dress.current.id], kept: [] });
         setStored(false);
         setStatus("");
       } else {
@@ -236,7 +88,7 @@ export function DressEditor({ id, name, dresses, refresh, setMessage }) {
       await refresh();
     } catch {
       setStatus("");
-      setProblem(failed);
+      setProblem(saveFailed);
     }
   });
   function change(part) {
@@ -279,7 +131,7 @@ export function DressEditor({ id, name, dresses, refresh, setMessage }) {
       await work();
     } catch {
       setBusy(false);
-      return setProblem(failed);
+      return setProblem(saveFailed);
     }
     await refresh();
     nav("/owner/dresses");
@@ -288,30 +140,16 @@ export function DressEditor({ id, name, dresses, refresh, setMessage }) {
   }
   function publish(event) {
     event.preventDefault();
-    const ready = {
-      ...details,
-      name: details.name.trim(),
-      fabrics: details.fabrics.trim(),
-      about: details.about.trim(),
-    };
-    const gaps = [
-      !ready.photos.length && ["photos", "Add at least one photo"],
-      !ready.name && ["name", "Give the dress a name"],
-      !ready.occasion && ["occasion", "Choose an occasion"],
-      !ready.consent && [
-        "consent",
-        "Confirm that everyone in the photos agreed",
-      ],
-    ].filter(Boolean);
-    if (gaps.length) return setMissing(gaps);
+    const gaps = gapsIn(details);
+    if (gaps.length)
+      return setMissing(gaps.map((gap) => [gap.field, gap.text]));
     finish(
       () =>
-        publishDress(
-          dress.current,
-          ready,
+        publishDresses(
+          [{ ...dress.current, edit: details }],
           dresses.map((d) => d.id),
         ),
-      `${ready.name} is on the site.`,
+      `${details.name.trim()} is on the site.`,
     );
   }
   const invalid = (field) =>
@@ -537,7 +375,10 @@ export function DressEditor({ id, name, dresses, refresh, setMessage }) {
           type="button"
           className="danger"
           onClick={() =>
-            finish(() => removeDress(dress.current.id), "Draft deleted.")
+            finish(
+              () => swapDresses({ gone: [dress.current.id], kept: [] }),
+              "Draft deleted.",
+            )
           }
         >
           Delete

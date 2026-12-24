@@ -1,13 +1,15 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource/pinyon-script/latin-400.css";
 import "@fontsource/belleza/400.css";
+import "@fontsource/cinzel-decorative/400.css";
 import "@fontsource/jost/400.css";
 import "@fontsource/jost/500.css";
 import "./style.css";
 import { Catalogue, Dress } from "./Catalogue";
 import { CustomerEditor, CustomerList } from "./Customers";
-import { DressEditor, DressList } from "./ManageDresses";
+import { DressList } from "./DressList";
+import { DressEditor } from "./ManageDresses";
 import { Progress, Tracker } from "./Tracker";
 import { Link, nav, useUrl } from "./ui";
 import { loadDresses } from "./dresses";
@@ -17,6 +19,32 @@ import { sample } from "./stages";
 
 // Demo only. This keeps the owner's pages out of the way, not private.
 const session = "alicia-owner";
+
+// The header stays while scrolling. On the home page the large name shrinks
+// into it, at the pace the photos below push it up. The styles do the drawing.
+function useHeader(home) {
+  const header = useRef();
+  useLayoutEffect(() => {
+    const element = header.current;
+    function follow() {
+      // The large name has this much room below the header.
+      const room = home
+        ? parseFloat(getComputedStyle(element).marginBottom)
+        : 0;
+      const top = Math.max(0, scrollY);
+      element.style.setProperty("--in", room ? Math.min(1, top / room) : 1);
+      element.toggleAttribute("data-stuck", top > 0 && top >= room);
+    }
+    follow();
+    addEventListener("scroll", follow, { passive: true });
+    addEventListener("resize", follow);
+    return () => {
+      removeEventListener("scroll", follow);
+      removeEventListener("resize", follow);
+    };
+  }, [home]);
+  return header;
+}
 
 function App() {
   const url = useUrl();
@@ -59,7 +87,7 @@ function App() {
   }, [path]);
 
   function signOut() {
-    sessionStorage.removeItem(session);
+    sessionStorage.clear();
     setOwner(false);
     setMessage("");
     nav("/");
@@ -121,11 +149,12 @@ function App() {
   }
   const managing = isOwner && owner;
   const home = path === "/" && !url.searchParams.has("for");
+  const header = useHeader(home);
   const current = (name) =>
     (second || "dresses") === name ? "page" : undefined;
   return (
     <>
-      <header className={home ? "masthead" : undefined}>
+      <header ref={header} className={home ? "masthead" : undefined}>
         {home ? (
           <span className="place">{place}</span>
         ) : (

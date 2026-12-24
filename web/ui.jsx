@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 
+export const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+export const saveFailed = "Couldn’t save. This browser may be out of space.";
+
 const moved = "alicia:navigate";
 export function nav(to, { replace = false } = {}) {
   history[replace ? "replaceState" : "pushState"](null, "", to);
