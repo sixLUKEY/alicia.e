@@ -71,6 +71,7 @@ test.describe("customers", () => {
       const opening = page.locator(".opening");
       await expect(opening).toBeVisible();
       const bottom = (box) => box.y + box.height;
+      const right = (box) => box.x + box.width;
       const large = await name.boundingBox();
       expect(large.width).toBeGreaterThan(300);
 
@@ -87,6 +88,11 @@ test.describe("customers", () => {
       expect(small.y).toBeGreaterThanOrEqual(0);
       expect(small.y + small.height).toBeLessThanOrEqual(72);
 
+      // On a phone it settles on the left, well apart from the link.
+      expect(small.x).toBeLessThan(24);
+      const track = page.getByRole("link", { name: "Track my dress" });
+      expect((await track.boundingBox()).x - right(small)).toBeGreaterThan(80);
+
       // The same place as on every other page.
       await page.getByRole("link", { name: "Track my dress" }).click();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -94,6 +100,7 @@ test.describe("customers", () => {
       const middle = (box) => box.x + box.width / 2;
       expect(Math.abs(middle(other) - middle(small))).toBeLessThan(2);
       expect(Math.abs(other.y - small.y)).toBeLessThan(2);
+      expect(right(await track.boundingBox())).toBe(370);
     });
   test("a browser with the first order gets the new one, unless it was changed", async ({
     page,
@@ -310,6 +317,7 @@ test.describe("the owner", () => {
   }) => {
     const names = page.locator(".grid strong");
     await page.goto("/");
+    await expect(names).toHaveCount(11);
     const before = await names.allTextContents();
     await page.goto("/owner/dresses");
     await button(page, "Change order").click();
@@ -326,6 +334,7 @@ test.describe("the owner", () => {
     ]);
     await page.goto("/");
     const bridal = (name) => /tulle|bridesmaid/i.test(name);
+    await expect(names).toHaveCount(11);
     const after = await names.allTextContents();
     expect(after.filter((n) => !bridal(n))).toEqual(
       before.filter((n) => !bridal(n)),

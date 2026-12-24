@@ -20,7 +20,7 @@ Sign in as the owner with these demo credentials.
 - **Pinyon Script** is only for Alicia's name, as a signature. **Cinzel Decorative** is for big text: headings, the names on the opening photos and the stage a dress is at. Its small letters are drawn as capitals. **Belleza** is for dress names on cards and in lists. **Jost** is for everything people read or tap.
 - Colours are named at the top of `style.css`. Wine is for the name and actions, and the photos bring the rest.
 - Corners are square and lines are one pixel. Stitching marks what is sewn: the label on a dress page and the seam that shows progress.
-- The header stays while scrolling. On the home page the large name shrinks into the middle of it, at the pace of the scroll, and then a seam sews itself outwards below it. With reduced motion turned on, the large name scrolls away and the small one is there. On a phone, **My dresses** keeps its search and filters in view instead of the header.
+- The header stays while scrolling. On the home page the large name shrinks into the middle of it, or to the left on a phone, at the pace of the scroll, and then a seam sews itself outwards below it. With reduced motion turned on, the large name scrolls away and the small one is there. On a phone, **My dresses** keeps its search and filters in view instead of the header.
 - The home page opens with the first dress of each occasion, so **Change order** also changes the opening photos. Large photos suit dresses shown from head to toe.
 
 ## Managing many dresses

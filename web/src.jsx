@@ -158,7 +158,7 @@ function App() {
         {home ? (
           <span className="place">{place}</span>
         ) : (
-          <Link className="place" to="/">
+          <Link className={managing ? undefined : "place"} to="/">
             {managing ? "See the site" : "Dresses"}
           </Link>
         )}
