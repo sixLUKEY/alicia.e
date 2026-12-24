@@ -246,17 +246,21 @@ test.describe("the owner", () => {
   test("changes the order with the keyboard", async ({ page }) => {
     await page.goto("/owner/dresses");
     await button(page, "Change order").press("Enter");
-    const up = button(page, "Move Black lace gown up");
-    await up.press("Enter");
+    await button(page, "Black lace gown, number 3").press("Enter");
+    await button(page, "Move one earlier").press("Enter");
     await expect(
       page.getByText("Black lace gown is now number 2."),
     ).toBeVisible();
-    await expect(up).toBeFocused();
-    await up.press("Enter");
+    await button(page, "Move one earlier").press("Enter");
     await expect(
       page.getByText("Black lace gown is now number 1."),
     ).toBeVisible();
-    await expect(button(page, "Move Black lace gown down")).toBeFocused();
+    await expect(button(page, "Black lace gown, number 1")).toBeFocused();
+    await button(page, "Undo").click();
+    await expect(button(page, "Black lace gown, number 2")).toBeVisible();
+    await button(page, "Black lace gown, number 2").press("Enter");
+    await button(page, "Make first").press("Enter");
+    await expect(button(page, "Black lace gown, number 1")).toBeFocused();
     await page.goto("/");
     await expect(page.locator(".grid strong").first()).toHaveText(
       "Black lace gown",
@@ -265,6 +269,128 @@ test.describe("the owner", () => {
       "src",
       "/dresses/black-lace-gown-1.jpg",
     );
+  });
+
+  test("moves a dress within its occasion and leaves the others alone", async ({
+    page,
+  }) => {
+    const names = page.locator(".grid strong");
+    await page.goto("/");
+    const before = await names.allTextContents();
+    await page.goto("/owner/dresses");
+    await button(page, "Change order").click();
+    await page.getByLabel("Occasion").selectOption("Bridal");
+    await expect(page.locator(".item")).toHaveCount(3);
+    await button(page, "Coral bridesmaid dresses, number 3").click();
+    await button(page, "Lace gown with tulle sleeves, number 1").click();
+    await expect(page.getByText("dresses is now number 1.")).toBeVisible();
+    await page.goto("/?for=bridal");
+    await expect(names).toHaveText([
+      "Coral bridesmaid dresses",
+      "Lace gown with tulle sleeves",
+      "Layered tulle wedding gown",
+    ]);
+    await page.goto("/");
+    const bridal = (name) => /tulle|bridesmaid/i.test(name);
+    const after = await names.allTextContents();
+    expect(after.filter((n) => !bridal(n))).toEqual(
+      before.filter((n) => !bridal(n)),
+    );
+    expect(after.map(bridal)).toEqual(before.map(bridal));
+  });
+
+  test("finds dresses, and keeps the filters while editing one", async ({
+    page,
+  }) => {
+    const items = page.locator(".item");
+    await page.goto("/owner/dresses");
+    await page.getByLabel("Search").fill("ZARA satin");
+    await expect(items).toHaveCount(2);
+    await expect(page.getByText("Showing 2 of 11")).toBeVisible();
+    await page.getByRole("link", { name: /Emerald satin/ }).click();
+    await link(page, "My dresses").click();
+    await expect(page.getByLabel("Search")).toHaveValue("ZARA satin");
+    await expect(items).toHaveCount(2);
+    await page.getByLabel("Occasion").selectOption("Bridal");
+    await expect(page.getByText("No dresses match.")).toBeVisible();
+    await button(page, "Clear filters").click();
+    await expect(items).toHaveCount(11);
+    await page.getByLabel("Sort").selectOption("name");
+    await expect(items.first()).toContainText("Black lace gown");
+  });
+
+  test("changes several dresses at once, and undoes it", async ({ page }) => {
+    const pick = (name) => page.locator(".item", { hasText: name }).click();
+    await page.goto("/owner/dresses");
+    await button(page, "Select").click();
+    await pick("Black lace gown");
+    await pick("Rose lace gown");
+    await button(page, "Take 2 off the site").click();
+    await expect(page.getByText("9 on the site, 2 drafts")).toBeVisible();
+    await expect(button(page, "Done")).toBeFocused();
+    await button(page, "Undo").click();
+    await expect(page.getByText("11 on the site, 0 drafts")).toBeVisible();
+
+    await pick("Black lace gown");
+    await pick("Rose lace gown");
+    await page.getByLabel("Change occasion").selectOption("Occasion wear");
+    await expect(
+      page.getByText("2 dresses are now Occasion wear"),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /Changed/ })).toContainText(
+      "2",
+    );
+    await button(page, "Publish 2").click();
+    await expect(page.getByText("2 dresses are on the site.")).toBeVisible();
+    await page.goto("/?for=occasion-wear");
+    await expect(page.locator(".grid li")).toHaveCount(2);
+  });
+
+  test("publishes only drafts that are ready and deletes only drafts", async ({
+    page,
+  }) => {
+    await page.goto("/owner/dresses/new");
+    await page.locator("#name").fill("Pearl gown");
+    await expect(page.getByText("Draft saved")).toBeVisible();
+    await page.goto("/owner/dresses/copper-satin-gown");
+    await button(page, "Take off the site").click();
+    await expect(page.locator(".item", { hasText: "Pearl" })).toContainText(
+      "Needs photos, an occasion, consent",
+    );
+    await button(page, "Select").click();
+    await button(page, "Select all 12").click();
+    await expect(page.getByText("1 isn’t ready to publish")).toBeVisible();
+    await button(page, "Publish 1").click();
+    await expect(
+      page.getByText("Copper satin gown is on the site."),
+    ).toBeVisible();
+    await button(page, "Select all 12").click();
+    await button(page, "Delete 1 draft").click();
+    await expect(page.getByRole("dialog")).toContainText("Pearl gown");
+    await expect(button(page, "Keep it")).toBeFocused();
+    await button(page, "Delete").click();
+    await expect(page.getByText("11 on the site, 0 drafts")).toBeVisible();
+    await expect(page.locator(".item")).toHaveCount(11);
+  });
+
+  test("undoing a first publish restores the draft", async ({ page }) => {
+    await page.goto("/owner/dresses/new");
+    await page.locator("#photos").setInputFiles(photo("royal-blue-gown-1"));
+    await page.locator("#name").fill("Pearl gown");
+    await button(page, "Matric").click();
+    await page.locator("#consent").check();
+    await expect(page.getByText("Draft saved")).toBeVisible();
+    await link(page, "My dresses").click();
+    await expect(page.locator(".item").first()).toContainText(
+      "Ready to publish",
+    );
+    await button(page, "Select").click();
+    await page.locator(".item").first().click();
+    await button(page, "Publish 1").click();
+    await expect(page.getByText("12 on the site, 0 drafts")).toBeVisible();
+    await button(page, "Undo").click();
+    await expect(page.getByText("11 on the site, 1 draft")).toBeVisible();
+    await expect(page.locator(".item")).toHaveCount(12);
   });
 
   test("two dresses with one name get their own links", async ({ page }) => {

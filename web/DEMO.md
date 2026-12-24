@@ -22,6 +22,12 @@ Sign in as the owner with these demo credentials.
 - Corners are square and lines are one pixel. Stitching marks what is sewn: the label on a dress page and the seam that shows progress.
 - The home page opens with the first dress of each occasion, so **Change order** also changes the opening photos. Large photos suit dresses shown from head to toe.
 
+## Managing many dresses
+
+- **Find.** Search by name, fabric or description, and combine it with All, On the site, Drafts or Changed, an occasion and a sort order. The filters stay while the tab is open, also after editing a dress. **Changed** appears when a dress on the site has changes that are not published.
+- **Select.** Publish, take off the site, change the occasion or delete drafts for several dresses at once. Shift selects a range. Everything except deleting can be undone until the next step. A new occasion shows on the site after publishing.
+- **Change order.** Tap a dress, then the place it should take, or drag it with a mouse. Choose an occasion first to order only those dresses. The others keep their places.
+
 ## What the demo does not do
 
 - Dresses, photos and customers are saved in the current browser only. Another phone or computer does not see them, and anyone using this browser can. Use sample data.

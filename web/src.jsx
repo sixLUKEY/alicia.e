@@ -8,7 +8,8 @@ import "@fontsource/jost/500.css";
 import "./style.css";
 import { Catalogue, Dress } from "./Catalogue";
 import { CustomerEditor, CustomerList } from "./Customers";
-import { DressEditor, DressList } from "./ManageDresses";
+import { DressList } from "./DressList";
+import { DressEditor } from "./ManageDresses";
 import { Progress, Tracker } from "./Tracker";
 import { Link, nav, useUrl } from "./ui";
 import { loadDresses } from "./dresses";
@@ -60,7 +61,7 @@ function App() {
   }, [path]);
 
   function signOut() {
-    sessionStorage.removeItem(session);
+    sessionStorage.clear();
     setOwner(false);
     setMessage("");
     nav("/");

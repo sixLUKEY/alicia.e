@@ -53,25 +53,66 @@ export async function loadDresses() {
 }
 export const saveDresses = (...dresses) =>
   change((store) => dresses.forEach((dress) => store.put(dress)));
-export const removeDress = (id) => change((store) => store.delete(id));
+// Removes some dresses and writes others in one step, which also undoes a change.
+export const swapDresses = ({ gone, kept }) =>
+  change((store) => {
+    gone.forEach((id) => store.delete(id));
+    kept.forEach((dress) => store.put(dress));
+  });
+
+// What a dress still needs before customers can see it.
+export const gapsIn = (details) =>
+  [
+    !details.photos.length && {
+      field: "photos",
+      short: "photos",
+      text: "Add at least one photo",
+    },
+    !details.name.trim() && {
+      field: "name",
+      short: "a name",
+      text: "Give the dress a name",
+    },
+    !details.occasion && {
+      field: "occasion",
+      short: "an occasion",
+      text: "Choose an occasion",
+    },
+    !details.consent && {
+      field: "consent",
+      short: "consent",
+      text: "Confirm that everyone in the photos agreed",
+    },
+  ].filter(Boolean);
 
 // The link comes from the first published name and never changes after that.
-export async function publishDress(dress, details, taken) {
-  let id = dress.id;
-  if (!dress.published) {
-    const base =
-      details.name
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "") || "dress";
-    id = ["new", ...taken].includes(base) ? "" : base;
-    for (let n = 2; !id; n++)
-      if (!taken.includes(`${base}-${n}`)) id = `${base}-${n}`;
-  }
-  await change((store) => {
-    if (id !== dress.id) store.delete(dress.id);
-    store.put({ ...dress, id, published: true, live: details, edit: null });
+function linkFor(name, taken) {
+  const base =
+    name
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "dress";
+  if (!["new", ...taken].includes(base)) return base;
+  for (let n = 2; ; n++)
+    if (!taken.includes(`${base}-${n}`)) return `${base}-${n}`;
+}
+// Puts the `edit` of each dress on the site, all of them or none.
+export async function publishDresses(dresses, taken) {
+  const links = [...taken];
+  const after = dresses.map((dress) => {
+    const live = {
+      ...dress.edit,
+      name: dress.edit.name.trim(),
+      fabrics: dress.edit.fabrics.trim(),
+      about: dress.edit.about.trim(),
+    };
+    const id = dress.published ? dress.id : linkFor(live.name, links);
+    links.push(id);
+    const updated = Date.now();
+    return { ...dress, id, published: true, live, edit: null, updated };
   });
+  await swapDresses({ gone: dresses.map((d) => d.id), kept: after });
+  return after;
 }
