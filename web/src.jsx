@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource/pinyon-script/latin-400.css";
-import "@fontsource/italiana/400.css";
+import "@fontsource/belleza/400.css";
 import "@fontsource/jost/400.css";
 import "@fontsource/jost/500.css";
 import "./style.css";

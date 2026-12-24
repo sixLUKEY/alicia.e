@@ -17,7 +17,7 @@ Sign in as the owner with these demo credentials.
 
 ## How it should look
 
-- **Pinyon Script** is only for Alicia's name, as a signature. **Italiana** is for headings and dress names. **Jost** is for everything people read or tap.
+- **Pinyon Script** is only for Alicia's name, as a signature. **Belleza** is for headings and dress names. **Jost** is for everything people read or tap.
 - Colours are named at the top of `style.css`. Wine is for the name and actions, and the photos bring the rest.
 - Corners are square and lines are one pixel. Stitching marks what is sewn: the label on a dress page and the seam that shows progress.
 - The home page opens with the first dress of each occasion, so **Change order** also changes the opening photos. Large photos suit dresses shown from head to toe.

@@ -1,4 +1,4 @@
-/* Three typefaces: Pinyon Script signs Alicia's name, Italiana sets headings
+/* Three typefaces: Pinyon Script signs Alicia's name, Belleza sets headings
    and Jost does the reading. Corners are square and lines are one pixel, so
    the photos carry the colour. */
 :root {
@@ -11,7 +11,7 @@
   --line: #ddd2d0;
   --alert: #a12034;
   --gutter: clamp(20px, 4vw, 64px);
-  --display: "Italiana", serif;
+  --display: "Belleza", serif;
   --script: "Pinyon Script", cursive;
 }
 * {
