@@ -135,11 +135,8 @@ export function Progress({ projects, code, dresses }) {
         </div>
         {project.note && (
           <aside>
-            <strong>A note from Alicia</strong>
             <p>{project.note}</p>
-            <span className="signature" aria-hidden="true">
-              Alicia
-            </span>
+            <span className="signature">Alicia</span>
           </aside>
         )}
         {more.length > 0 && (

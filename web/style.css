@@ -1,6 +1,7 @@
-/* Four typefaces: Pinyon Script signs Alicia's name, Cinzel Decorative opens
-   the home page, Belleza sets other headings and Jost does the reading. Corners are square and lines are one pixel, so
-   the photos carry the colour. */
+/* Four typefaces: Pinyon Script signs Alicia's name, Cinzel Decorative sets
+   the big headings, Belleza the dress names on cards and in lists, and Jost
+   does the reading. Corners are square and lines are one pixel, so the photos
+   carry the colour. */
 :root {
   --paper: #fbfaf9;
   --ink: #21171a;
@@ -72,7 +73,7 @@ svg {
 }
 h1,
 h2 {
-  font-family: var(--display);
+  font-family: var(--grand);
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.01em;
@@ -84,6 +85,11 @@ h1 {
 }
 h2 {
   font-size: clamp(30px, 3vw, 42px);
+}
+/* Beside a photo the column is narrow, and this font is wide. */
+.facts h1,
+section h1 {
+  font-size: clamp(40px, 3.9vw, 56px);
 }
 h1:focus {
   outline: none;
@@ -279,7 +285,6 @@ footer a:focus-visible {
   gap: 16px 48px;
 }
 .intro h1 {
-  font-family: var(--grand);
   max-width: 8.4em;
   text-wrap: wrap;
 }
@@ -603,7 +608,7 @@ main small {
 }
 .seam [aria-current] {
   color: var(--wine);
-  font: 34px/1.15 var(--display);
+  font: 34px/1.15 var(--grand);
 }
 .seam [aria-current]:before {
   top: 34px;
@@ -651,7 +656,6 @@ aside {
 aside p {
   color: var(--ink);
   font-size: 18px;
-  margin-top: 8px;
   white-space: pre-wrap;
 }
 aside .signature {

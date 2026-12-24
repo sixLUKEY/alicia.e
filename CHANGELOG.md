@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Minor (2.0.0)** The home page heading, Matric and Bridal use a more decorative font, with a deeper shade behind the names on the photos (#7).
+- **Minor (2.0.0)** Big headings on every page, Matric and Bridal use a more decorative font, with a deeper shade behind the names on the opening photos. Alicia's note ends with only her signature (#7).
 - **Minor (2.0.0)** A new look for every page, with a signature logo, new typefaces and colours, and a home page that opens with one dress for each occasion (#7).
 - **Minor (2.0.0)** The dresses are now the home page, by occasion, with a page and link for each one. The owner can add, edit, publish, hide, delete and reorder them. Forms left halfway are kept. Everything is still saved in one browser (#7).
 - **Major (2.0.0)** Removed the old Flutter app and its Firebase settings. The new app in `web/` replaces it (#7).
