@@ -1,26 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource/pacifico/latin-400.css";
-import "@fontsource/dm-sans/latin-400.css";
-import "@fontsource/dm-sans/latin-600.css";
-import "@fontsource/cormorant-garamond/latin-500.css";
-import "@fontsource/cormorant-garamond/latin-500-italic.css";
-import {
-  ArrowRight,
-  ExternalLink,
-  LockKeyhole,
-  LogOut,
-  Search,
-} from "lucide-react";
+import "@fontsource/pinyon-script/latin-400.css";
+import "@fontsource/italiana/400.css";
+import "@fontsource/jost/400.css";
+import "@fontsource/jost/500.css";
 import "./style.css";
 import { Catalogue, Dress } from "./Catalogue";
 import { CustomerEditor, CustomerList } from "./Customers";
 import { DressEditor, DressList } from "./ManageDresses";
-import { Hanger } from "./Hanger";
 import { Progress, Tracker } from "./Tracker";
 import { Link, nav, useUrl } from "./ui";
 import { loadDresses } from "./dresses";
 import { loadProjects } from "./projects";
+import { place } from "./settings";
 import { sample } from "./stages";
 
 // Demo only. This keeps the owner's pages out of the way, not private.
@@ -128,24 +120,26 @@ function App() {
     else page = <Catalogue dresses={data.dresses} query={url.searchParams} />;
   }
   const managing = isOwner && owner;
+  const home = path === "/" && !url.searchParams.has("for");
   const current = (name) =>
     (second || "dresses") === name ? "page" : undefined;
   return (
     <>
-      <header>
+      <header className={home ? "masthead" : undefined}>
+        {home ? (
+          <span className="place">{place}</span>
+        ) : (
+          <Link className="place" to="/">
+            {managing ? "See the site" : "Dresses"}
+          </Link>
+        )}
         <Link className="logo" to={managing ? "/owner/dresses" : "/"}>
           Alicia.e
         </Link>
         {managing ? (
-          <button onClick={signOut}>
-            <LogOut />
-            Sign out
-          </button>
+          <button onClick={signOut}>Sign out</button>
         ) : (
-          <Link className="track" to="/track">
-            <Search />
-            Track my dress
-          </Link>
+          <Link to="/track">Track my dress</Link>
         )}
       </header>
       {managing && (
@@ -164,20 +158,16 @@ function App() {
           >
             Customers
           </Link>
-          <Link className="see" to="/">
-            <ExternalLink />
-            See the site
-          </Link>
         </nav>
       )}
       {page}
       {!isOwner && (
         <footer>
-          <span>Made to order in Atlantis, Cape Town</span>
-          <Link to="/owner">
-            <LockKeyhole />
-            {owner ? "Manage" : "Owner sign in"}
-          </Link>
+          <span className="signature" aria-hidden="true">
+            Alicia.e
+          </span>
+          <span>Made to order in {place}</span>
+          <Link to="/owner">{owner ? "Manage" : "Owner sign in"}</Link>
         </footer>
       )}
     </>
@@ -198,10 +188,7 @@ function SignIn({ onDone }) {
         <img src="/gown.jpg" alt="Champagne satin evening gown by Alicia.e" />
       </div>
       <section>
-        <Hanger />
-        <h1>
-          Owner <em>sign in</em>
-        </h1>
+        <h1>Owner sign in</h1>
         <p>
           Demo only. Everything is saved in this browser and can be seen by
           anyone using it. Use sample details.
@@ -226,9 +213,7 @@ function SignIn({ onDone }) {
             Password
             <input type="password" name="password" required />
           </label>
-          <button className="primary">
-            Sign in <ArrowRight />
-          </button>
+          <button className="primary">Sign in</button>
         </form>
         {error && <p role="alert">{error}</p>}
         <small>Demo login · owner@example.com / satin</small>

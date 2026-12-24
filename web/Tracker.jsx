@@ -1,10 +1,9 @@
 import React, { useState } from "react";
-import { ArrowLeft, ArrowRight, Check, KeyRound } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { DressGrid } from "./Catalogue";
 import { FabricPhotos } from "./FabricPhotos";
-import { Hanger } from "./Hanger";
 import { Link, nav } from "./ui";
-import { collected, ready, sample, stages } from "./stages";
+import { collected, sample, stages } from "./stages";
 
 const normalize = (s) => s.toUpperCase().replace(/[-\s]/g, "");
 const date = (value) =>
@@ -16,6 +15,16 @@ const date = (value) =>
       })
     : "To be confirmed";
 
+// A sewing button marks the stage a dress is at.
+function Button() {
+  return (
+    <svg className="button" viewBox="0 0 28 28" aria-hidden="true">
+      <circle cx="14" cy="14" r="13" />
+      <circle className="rim" cx="14" cy="14" r="9.5" />
+      <path d="M11 11l6 6m0-6l-6 6" />
+    </svg>
+  );
+}
 export function Tracker({ projects, code: given }) {
   const [code, setCode] = useState(given || "");
   const [error, setError] = useState(
@@ -34,10 +43,7 @@ export function Tracker({ projects, code: given }) {
         <img src="/gown.jpg" alt="Champagne satin evening gown by Alicia.e" />
       </div>
       <section>
-        <Hanger />
-        <h1>
-          Track your <em>dress</em>
-        </h1>
+        <h1>Track your dress</h1>
         <p>
           Enter the code Alicia shared with you to see how your dress is coming
           along.
@@ -49,23 +55,18 @@ export function Tracker({ projects, code: given }) {
           }}
         >
           <label htmlFor="code">Tracking code</label>
-          <div className="input">
-            <KeyRound />
-            <input
-              id="code"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value);
-                setError("");
-              }}
-              placeholder="e.g. AE-2846"
-              required
-              autoCapitalize="characters"
-            />
-          </div>
-          <button className="primary">
-            View progress <ArrowRight />
-          </button>
+          <input
+            id="code"
+            value={code}
+            onChange={(e) => {
+              setCode(e.target.value);
+              setError("");
+            }}
+            placeholder="e.g. AE-2846"
+            required
+            autoCapitalize="characters"
+          />
+          <button className="primary">View progress</button>
         </form>
         {error && <p role="alert">{error}</p>}
         <small>
@@ -96,7 +97,7 @@ export function Progress({ projects, code, dresses }) {
         <p>
           {project.name} · {project.code}
         </p>
-        <ol>
+        <ol className="seam">
           {stages
             .slice(0, project.stage === collected ? stages.length : collected)
             .map((s, i) => (
@@ -105,15 +106,10 @@ export function Progress({ projects, code, dresses }) {
                 aria-current={i === project.stage ? "step" : undefined}
                 className={i <= project.stage ? "done" : ""}
               >
-                <b>
-                  {i < project.stage || project.stage >= ready ? (
-                    <Check />
-                  ) : (
-                    i + 1
-                  )}
-                </b>
+                {i === project.stage && <Button />}
                 <div className="stage">
                   {s}
+                  {i < project.stage && <span className="hidden">, done</span>}
                   {i === 1 && project.fabrics.length > 0 && (
                     <FabricPhotos photos={project.fabrics} />
                   )}
@@ -140,7 +136,10 @@ export function Progress({ projects, code, dresses }) {
         {project.note && (
           <aside>
             <strong>A note from Alicia</strong>
-            {project.note}
+            <p>{project.note}</p>
+            <span className="signature" aria-hidden="true">
+              Alicia
+            </span>
           </aside>
         )}
         {more.length > 0 && (

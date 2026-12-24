@@ -46,6 +46,72 @@ test.describe("customers", () => {
     await expect(page.locator(".grid li")).toHaveCount(3);
   });
 
+  test("the opening photos lead to an occasion, and All leads back", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator(".opening img")).toHaveCount(2);
+    await link(page, "Bridal").click();
+    await expect(page).toHaveURL("/?for=bridal");
+    await expect(title(page)).toHaveText("Bridal");
+    await expect(page.locator(".opening")).toHaveCount(0);
+    await page.getByRole("button", { name: /All/ }).press("Enter");
+    await expect(page.locator(".grid li")).toHaveCount(11);
+    await expect(page.getByRole("button", { name: /All/ })).toBeFocused();
+    await expect(page.getByRole("button", { name: /All/ })).toBeInViewport();
+  });
+
+  test("a browser with the first order gets the new one, unless it was changed", async ({
+    page,
+  }) => {
+    const old = [
+      "emerald-lace-gown",
+      "royal-blue-gown",
+      "tulle-sleeve-wedding-gown",
+      "copper-satin-gown",
+      "lilac-organza-gown",
+      "black-lace-gown",
+      "rose-lace-gown",
+      "coral-bridesmaid-dresses",
+      "emerald-satin-gown",
+      "vintage-satin-dress",
+      "layered-tulle-wedding-gown",
+    ];
+    const first = async (ids) => {
+      await page.goto("/icon.png");
+      await page.evaluate(async (ids) => {
+        const wait = (r) =>
+          new Promise((ok, no) => {
+            r.onsuccess = () => ok(r.result);
+            r.onerror = r.onblocked = no;
+          });
+        await wait(indexedDB.deleteDatabase("alicia-dresses"));
+        const open = indexedDB.open("alicia-dresses", 1);
+        open.onupgradeneeded = () => {
+          const store = open.result.createObjectStore("dresses", {
+            keyPath: "id",
+          });
+          ids.forEach((id, order) =>
+            store.put({
+              id,
+              order,
+              published: true,
+              edit: null,
+              live: { name: id, occasion: "Matric", photos: [], fabrics: "" },
+            }),
+          );
+        };
+        (await wait(open)).close();
+      }, ids);
+      await page.goto("/");
+      return page.locator(".grid strong").first();
+    };
+    await expect(await first(old)).toHaveText("copper-satin-gown");
+    await expect(await first([...old].reverse())).toHaveText(
+      "layered-tulle-wedding-gown",
+    );
+  });
+
   test("an unknown dress and a broken photo are explained", async ({
     page,
   }) => {
@@ -180,14 +246,24 @@ test.describe("the owner", () => {
   test("changes the order with the keyboard", async ({ page }) => {
     await page.goto("/owner/dresses");
     await button(page, "Change order").press("Enter");
-    await button(page, "Move Royal blue gown up").press("Enter");
+    const up = button(page, "Move Black lace gown up");
+    await up.press("Enter");
     await expect(
-      page.getByText("Royal blue gown is now number 1."),
+      page.getByText("Black lace gown is now number 2."),
     ).toBeVisible();
-    await expect(button(page, "Move Royal blue gown down")).toBeFocused();
+    await expect(up).toBeFocused();
+    await up.press("Enter");
+    await expect(
+      page.getByText("Black lace gown is now number 1."),
+    ).toBeVisible();
+    await expect(button(page, "Move Black lace gown down")).toBeFocused();
     await page.goto("/");
     await expect(page.locator(".grid strong").first()).toHaveText(
-      "Royal blue gown",
+      "Black lace gown",
+    );
+    await expect(page.locator(".opening img").first()).toHaveAttribute(
+      "src",
+      "/dresses/black-lace-gown-1.jpg",
     );
   });
 

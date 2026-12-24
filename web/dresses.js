@@ -9,8 +9,9 @@ export const occasionLink = (occasion) =>
   "/?for=" + occasion.toLowerCase().replaceAll(" ", "-");
 
 const database = new Promise((resolve, reject) => {
-  const request = indexedDB.open("alicia-dresses", 1);
-  request.onupgradeneeded = () => {
+  const request = indexedDB.open("alicia-dresses", 2);
+  request.onupgradeneeded = ({ oldVersion }) => {
+    if (oldVersion) return reorder(request.transaction.objectStore("dresses"));
     const store = request.result.createObjectStore("dresses", {
       keyPath: "id",
     });
@@ -19,6 +20,19 @@ const database = new Promise((resolve, reject) => {
   request.onsuccess = () => resolve(request.result);
   request.onerror = () => reject(request.error);
 });
+// Gives the placeholder dresses their new order in a browser that still has
+// the first one. An order the owner chose is left alone.
+const firstOrder =
+  "emerald-lace-gown royal-blue-gown tulle-sleeve-wedding-gown copper-satin-gown lilac-organza-gown black-lace-gown rose-lace-gown coral-bridesmaid-dresses emerald-satin-gown vintage-satin-dress layered-tulle-wedding-gown";
+function reorder(store) {
+  store.getAll().onsuccess = ({ target }) => {
+    const dresses = target.result.sort((a, b) => a.order - b.order);
+    if (dresses.map((d) => d.id).join(" ") !== firstOrder) return;
+    firstDresses.forEach(({ id }, order) =>
+      store.put({ ...dresses.find((d) => d.id === id), order }),
+    );
+  };
+}
 async function change(work) {
   const db = await database;
   return new Promise((resolve, reject) => {

@@ -13,9 +13,7 @@ export function CustomerList({ projects, message }) {
   }, []);
   return (
     <div className="own">
-      <h1>
-        My <em>customers</em>
-      </h1>
+      <h1>My customers</h1>
       <p>Demo · Saved in this browser only</p>
       {message && (
         <p role="status" className="notice">

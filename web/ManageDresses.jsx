@@ -48,9 +48,7 @@ export function DressList({ dresses, refresh, message, setMessage }) {
   }
   return (
     <div className="own" ref={moves}>
-      <h1>
-        My <em>dresses</em>
-      </h1>
+      <h1>My dresses</h1>
       <p>
         {ordering
           ? "Customers see the first dresses first. Changes show on the site straight away."

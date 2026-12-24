@@ -34,13 +34,13 @@ export function Link({ to, ...rest }) {
     />
   );
 }
-export function Picture({ src, alt = "" }) {
+export function Picture({ src, alt = "", ...rest }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
   return failed ? (
     <span className="nophoto">Photo unavailable</span>
   ) : (
-    <img src={src} alt={alt} onError={() => setFailed(true)} />
+    <img src={src} alt={alt} onError={() => setFailed(true)} {...rest} />
   );
 }
 export function Chips({ label, options, value, onPick }) {
